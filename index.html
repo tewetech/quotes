@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quotes Maker</title>
+    <style>
+        /* Mengimpor font dari Google Fonts: Poppins dan Caveat */
+        @import url('https://fonts.googleapis.com/css2?family=Caveat:wght@400..700&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap');
+
+        /* Mengatur gaya dasar untuk seluruh halaman (body) */
+        body {
+            /* Menghilangkan margin dan padding default browser */
+            margin: 0;
+            padding: 0;
+            /* Menggunakan Poppins sebagai font utama */
+            font-family: 'Poppins', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column; 
+            justify-content: center;
+            align-items: center;
+            gap: 30px;
+            /* Warna latar belakang halaman menjadi putih bersih */
+            background-color: #ffffff;
+            /* Menghilangkan gambar latar belakang */
+            background-image: none;
+        }
+
+        /* Gaya untuk wadah utama (kotak) kutipan */
+        .quote-container {
+            max-width: 650px;
+            width: 90%;
+            padding: 50px 40px 70px 40px;
+            /* Latar belakang putih bersih */
+            background-color: #ffffff;
+            /* Bayangan lembut untuk efek kedalaman */
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease-in-out;
+        }
+        
+        /* Gaya untuk baris footer */
+        .footer-line {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            padding: 0 30px;
+            box-sizing: border-box;
+            position: absolute;
+            bottom: 25px;
+        }
+
+        /* Gaya untuk watermark, tanda tangan, dan tanggal (mode pratinjau) */
+        .watermark, .signature, .datetime {
+            font-size: 0.85em;
+            color: rgba(0, 0, 0, 0.35); /* Warna abu-abu gelap transparan */
+            font-weight: 400;
+            z-index: 10;
+            pointer-events: none;
+            font-family: 'Poppins', sans-serif;
+            letter-spacing: 0.5px;
+        }
+
+        /* Gaya khusus untuk watermark di pratinjau */
+        .watermark {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+        }
+        
+        /* Gaya untuk teks "Percayalah," */
+        .intro-text {
+            font-size: 1.6em;
+            color: #333;
+            margin-bottom: 25px;
+            text-align: center;
+            font-weight: 500;
+            width: 100%;
+            letter-spacing: 0.5px;
+        }
+
+        /* Gaya untuk teks kutipan utama */
+        .main-quote {
+            font-family: 'Caveat', cursive;
+            font-size: 3.8em;
+            font-weight: 700;
+            line-height: 1.3;
+            color: #1a1a1a;
+            text-align: center;
+            margin-bottom: 30px;
+            margin-top: -15px;
+        }
+
+        /* Gaya untuk teks penjelasan */
+        .explanation-text {
+            font-size: 1.05em;
+            line-height: 1.6;
+            color: #555;
+            text-align: center;
+            margin-bottom: 25px;
+            max-width: 90%;
+        }
+
+        /* Gaya untuk kotak kustomisasi */
+        .customizer-container {
+            max-width: 650px;
+            width: 90%;
+            padding: 25px;
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        /* Gaya untuk judul kotak kustomisasi */
+        .customizer-container h2 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 15px;
+            font-weight: 600;
+            font-size: 1.4em;
+        }
+
+        /* Gaya untuk input dan textarea */
+        .customizer-container input,
+        .customizer-container textarea {
+            width: calc(100% - 24px);
+            padding: 14px 12px;
+            border: 1px solid #dcdcdc;
+            border-radius: 9px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.95em; 
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+            background-color: #fcfcfc;
+            color: #333;
+        }
+
+        /* Efek fokus pada input */
+        .customizer-container input:focus,
+        .customizer-container textarea:focus {
+            outline: none;
+            border-color: #a7d9f7;
+            box-shadow: 0 0 8px rgba(167, 217, 247, 0.4);
+            background-color: #ffffff;
+        }
+
+        /* Mengatur ukuran untuk textarea */
+        .customizer-container textarea {
+            resize: vertical; 
+            min-height: 80px;
+        }
+
+        /* Gaya placeholder untuk input */
+        .customizer-container input::placeholder,
+        .customizer-container textarea::placeholder {
+            color: #b5b5b5;
+            font-style: italic;
+        }
+
+        /* Gaya untuk grup tombol */
+        .button-group {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap; 
+            margin-top: 10px;
+        }
+
+        /* Gaya dasar untuk semua tombol */
+        .button-group button {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            border-radius: 9px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background-color 0.3s ease, transform 0.2s ease, box-shadow 0.3s ease;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.08);
+            color: #444;
+            font-size: 0.95em;
+            letter-spacing: 0.5px;
+        }
+
+        /* Efek hover pada tombol */
+        .button-group button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.12);
+        }
+
+        /* Gaya untuk tombol "Buat Kutipan" (Warna lebih elegan) */
+        #update-button {
+            background-color: #e0e0e0;
+            color: #333;
+        }
+
+        #update-button:hover {
+            background-color: #d0d0d0;
+        }
+
+        /* Gaya untuk tombol "Simpan sebagai JPG" (Warna lebih elegan) */
+        #save-button {
+            background-color: #f0f0f0;
+            color: #333;
+        }
+
+        #save-button:hover {
+            background-color: #e0e0e0;
+        }
+
+        /* Pengaturan untuk layar kecil (mobile) */
+        @media (max-width: 768px) {
+            .quote-container {
+                padding: 40px 25px 60px 25px;
+                max-width: 95%;
+            }
+            .main-quote {
+                font-size: 2.8em;
+                margin-top: -10px;
+            }
+            .intro-text {
+                font-size: 1.4em;
+            }
+            .explanation-text {
+                font-size: 0.95em;
+            }
+            .button-group {
+                flex-direction: column;
+            }
+            .watermark, .signature, .datetime {
+                font-size: 0.75em;
+            }
+            .watermark {
+                top: 15px;
+                right: 20px;
+            }
+            .footer-line {
+                bottom: 20px;
+                padding: 0 20px;
+            }
+            .customizer-container input,
+            .customizer-container textarea {
+                width: calc(100% - 20px);
+                padding: 12px 10px;
+            }
+            .button-group button {
+                padding: 12px;
+            }
+        }
+
+        /* Gaya untuk wadah yang dibuat secara dinamis untuk gambar 1:1 */
+        #temp-wrapper {
+            /* Rasio aspek 1:1, contoh: 1000px x 1000px */
+            width: 1000px;
+            height: 1000px;
+            
+            /* Latar belakang putih solid */
+            background-color: #ffffff;
+            
+            /* Posisi mutlak dan diletakkan di luar layar */
+            position: absolute;
+            top: -9999px;
+            left: -9999px;
+            
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 60px;
+            box-sizing: border-box;
+            /* Mengatur posisi relatif agar elemen di dalamnya bisa diposisikan secara absolut */
+            position: relative; 
+        }
+        
+        /* Gaya untuk bayangan pada kotak kutipan saat di dalam temp-wrapper */
+        .quote-container.frame-style {
+            border: none;
+            /* Bayangan sedikit lebih gelap agar terlihat di latar belakang putih */
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.15); 
+            border-radius: 15px;
+        }
+
+        /* Gaya FONT KHUSUS UNTUK EKSPOR (Lebih Besar) */
+        .temp-quote-container .intro-text {
+            font-size: 2.2em; /* Font Intro yang lebih besar */
+            margin-bottom: 30px;
+        }
+
+        .temp-quote-container .main-quote {
+            font-size: 4.8em; /* Font Kutipan Utama yang lebih besar */
+            margin-bottom: 40px;
+        }
+
+        .temp-quote-container .explanation-text {
+            font-size: 1.25em; /* Font Penjelasan yang lebih besar */
+            line-height: 1.7;
+            margin-bottom: 35px;
+        }
+
+        .temp-watermark {
+            position: absolute;
+            top: 40px; /* Jarak dari atas kanvas */
+            right: 40px; /* Jarak dari kanan kanvas */
+            font-size: 1.2em; /* Font watermark yang lebih besar */
+            color: rgba(0, 0, 0, 0.25);
+        }
+
+        .temp-footer {
+            position: absolute;
+            bottom: 40px;
+            left: 40px;
+            right: 40px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .temp-signature, .temp-datetime {
+            font-size: 1.1em; /* Font tanda tangan dan tanggal yang lebih besar */
+            color: rgba(0, 0, 0, 0.25);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="quote-container" id="quote-container">
+        <div class="watermark" id="watermark-preview">https://tewetech.my.id/quotes</div>
+        <div class="footer-line">
+            <p class="signature" id="signature-preview">- Tri Wantoro</p>
+            <p class="datetime" id="datetime-preview"></p>
+        </div>
+        
+        <p class="intro-text" id="intro-text">Percayalah:</p>
+
+        <h1 class="main-quote" id="main-quote">Saat kamu ikhlas dengan keadaanmu.</h1>
+
+        <p class="explanation-text" id="explanation-text">
+            Allah merencanakan kebahagiaan untukmu. Allah mampu mengubah situasi paling terpuruk, menjadi momen terbaik dalam hidup.
+        </p>
+
+    </div>
+
+    <div class="customizer-container">
+        <h2>Kustomisasi Kutipan Anda</h2>
+        <input type="text" id="input-intro" placeholder="Masukkan teks pembuka (ex: Percayalah)...">
+        <input type="text" id="input-main" placeholder="Masukkan kutipan utama...">
+        <textarea id="input-explanation" placeholder="Masukkan teks penjelasan..."></textarea>
+        <input type="text" id="input-signature" placeholder="Masukkan tanda tangan (ex: Namamu)...">
+        
+        <div class="button-group">
+            <button id="update-button">Buat Kutipan</button>
+            <button id="save-button">Simpan sebagai JPG</button>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    
+    <script>
+        // Mengakses semua elemen HTML yang akan diubah dan elemen input
+        const introTextElement = document.getElementById('intro-text');
+        const mainQuoteElement = document.getElementById('main-quote');
+        const explanationElement = document.getElementById('explanation-text');
+        const updateButton = document.getElementById('update-button');
+        const saveButton = document.getElementById('save-button');
+        const quoteContainer = document.getElementById('quote-container');
+        const inputIntro = document.getElementById('input-intro');
+        const inputMain = document.getElementById('input-main');
+        const inputExplanation = document.getElementById('input-explanation');
+        const inputSignature = document.getElementById('input-signature');
+        
+        // Elemen pratinjau
+        const signaturePreview = document.getElementById('signature-preview');
+        const datetimePreview = document.getElementById('datetime-preview');
+        
+        // Fungsi untuk menampilkan tanggal dan jam saat ini dengan format Bahasa Indonesia
+        function getFormattedDateTime() {
+            const now = new Date();
+            const options = { 
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit',
+                hour12: false
+            };
+            const formattedDate = now.toLocaleDateString('id-ID', options);
+            return formattedDate.replace('pukul', '|');
+        }
+
+        // Memperbarui pratinjau tanggal dan jam saat halaman dimuat
+        datetimePreview.textContent = getFormattedDateTime();
+
+        // Menambahkan event listener pada tombol "Buat Kutipan"
+        updateButton.addEventListener('click', () => {
+            const newIntroText = inputIntro.value.trim();
+            const newMainQuote = inputMain.value.trim();
+            const newExplanation = inputExplanation.value.trim();
+            const newSignature = inputSignature.value.trim();
+
+            // Memperbarui teks pembuka jika input tidak kosong
+            introTextElement.textContent = newIntroText || 'Percayalah:';
+            
+            // Memperbarui kutipan utama jika input tidak kosong
+            mainQuoteElement.textContent = newMainQuote || 'Saat kamu ikhlas dengan keadaanmu.';
+
+            // Memperbarui teks penjelasan jika input tidak kosong
+            explanationElement.textContent = newExplanation || 'Allah merencanakan kebahagiaan untukmu. Allah mampu mengubah situasi paling terpuruk, menjadi momen terbaik dalam hidup.';
+            
+            // Memperbarui tanda tangan pratinjau jika input tidak kosong
+            signaturePreview.textContent = newSignature ? `- ${newSignature}` : `- Tri Wantoro`;
+        });
+
+        // Menambahkan event listener pada tombol "Simpan sebagai JPG"
+        saveButton.addEventListener('click', () => {
+            // Membuat elemen div sementara untuk membungkus elemen ekspor
+            const tempWrapper = document.createElement('div');
+            tempWrapper.id = 'temp-wrapper';
+            
+            // Mengkloning elemen quote-container
+            const clonedQuoteContainer = quoteContainer.cloneNode(true);
+            clonedQuoteContainer.style.boxShadow = 'none';
+            clonedQuoteContainer.style.width = '80%';
+            clonedQuoteContainer.classList.add('frame-style');
+
+            // Menyembunyikan elemen pratinjau dari kloningan agar tidak ganda
+            const clonedWatermark = clonedQuoteContainer.querySelector('#watermark-preview');
+            const clonedFooterLine = clonedQuoteContainer.querySelector('.footer-line');
+            if (clonedWatermark) clonedWatermark.remove();
+            if (clonedFooterLine) clonedFooterLine.remove();
+
+            // Menambahkan kelas khusus untuk memperbesar font saat ekspor
+            clonedQuoteContainer.classList.add('temp-quote-container');
+
+            // Membuat elemen watermark, tanda tangan, dan tanggal untuk ditempatkan di kanvas
+            const watermarkElement = document.createElement('div');
+            watermarkElement.className = 'temp-watermark';
+            watermarkElement.textContent = 'https://tewetech.my.id/quotes';
+
+            const footerElement = document.createElement('div');
+            footerElement.className = 'temp-footer';
+
+            const signatureElement = document.createElement('div');
+            signatureElement.className = 'temp-signature';
+            const newSignature = inputSignature.value.trim() || 'Tri Wantoro';
+            signatureElement.textContent = `- ${newSignature} `;
+
+            const datetimeElement = document.createElement('div');
+            datetimeElement.className = 'temp-datetime';
+            datetimeElement.textContent = getFormattedDateTime();
+
+            // Menambahkan tanda tangan dan tanggal ke dalam footer sementara
+            footerElement.appendChild(signatureElement);
+            footerElement.appendChild(datetimeElement);
+            
+            // Menambahkan semua elemen ke dalam wadah sementara
+            tempWrapper.appendChild(clonedQuoteContainer);
+            tempWrapper.appendChild(watermarkElement);
+            tempWrapper.appendChild(footerElement);
+            
+            // Menambahkan wadah sementara ke body HTML
+            document.body.appendChild(tempWrapper);
+
+            // Mengambil tangkapan layar dari wadah sementara menggunakan html2canvas
+            html2canvas(tempWrapper, {
+                scale: 2, // Meningkatkan resolusi tangkapan layar
+                useCORS: true,
+                allowTaint: true
+            }).then(canvas => {
+                const imageData = canvas.toDataURL('image/jpeg', 1.0);
+                const link = document.createElement('a');
+                link.href = imageData;
+                link.download = 'Quotes-By-Tewe.jpg'; // Mengatur nama file
+                link.click();
+                
+                // Menghapus wadah sementara dari body setelah selesai
+                document.body.removeChild(tempWrapper);
+            });
+        });
+    </script>
+</body>
+</html>
